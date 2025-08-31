@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nakato Jane Voice Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-wrap">
+      <h1>Nakato Jane</h1>
+      <div class="sub">Voice Assistant (Hospitality Interview)</div>
+    </div>
+    <div class="header-actions">
+      <button id="test-btn" class="btn ghost" title="Run self-test">Test</button>
+      <button id="stop-btn" class="btn ghost" title="Stop listening or speaking">Stop</button>
+      <label id="auto-label" class="switch" title="Auto-listen after replies (off by default)">
+        <input type="checkbox" id="auto-toggle" />
+        <span class="slider"></span>
+      </label>
+      <button id="settings-btn" class="btn icon" title="Settings" aria-label="Settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.5"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.05.05a2 2 0 1 1-2.83 2.83l-.05-.05A1.6 1.6 0 0 0 15 19.4a1.6 1.6 0 0 0-1.6 1.6v.07a2 2 0 1 1-4 0V21A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.76-.32l-.05.02a2 2 0 1 1-2.83-2.83l.05-.05A1.6 1.6 0 0 0 4.6 15c0-.62-.24-1.22-.68-1.66l-.05-.05a2 2 0 1 1 2.83-2.83l.05.05c.44.44 1.04.68 1.66.68.88 0 1.6-.72 1.6-1.6 0-.62-.24-1.22-.68-1.66l-.05-.05a2 2 0 1 1 2.83-2.83l.05.05c.44.44 1.04.68 1.66.68.88 0 1.6-.72 1.6-1.6V3a2 2 0 1 1 4 0v.07c0 .88.72 1.6 1.6 1.6.62 0 1.22-.24 1.66-.68l.05-.05a2 2 0 1 1 2.83 2.83l-.05.05c-.44.44-.68 1.04-.68 1.66 0 .88.72 1.6 1.6 1.6.62 0 1.22-.24 1.66-.68l.05-.05a2 2 0 1 1 2.83 2.83l-.05.05c-.44.44-1.04.68-1.66.68-.88 0-1.6.72-1.6 1.6Z" stroke="currentColor" stroke-width="0"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" class="notice">
+      Microphone access requires serving over <strong>https://</strong> or <strong>http://localhost</strong>.
+    </div>
+
+    <div id="chat-container" class="chat">
+      <div class="msg jane">
+        <div class="bubble">
+          Hello! I’m <strong>Jane Nakato</strong>. Click “Start Listening”, ask a question, then click “Stop”. Auto-listen is OFF to avoid loops.
+        </div>
+      </div>
+    </div>
+
+    <div id="typing" class="typing hidden">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div id="controls" class="controls">
+      <button id="listen-btn" class="btn primary">Start Listening</button>
+    </div>
+    <div id="error-message" class="error"></div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="close-settings" class="btn icon" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>OpenAI API Key (for general knowledge)</label>
+          <input type="password" id="openai-key" placeholder="sk-..." />
+        </div>
+
+        <div class="divider">Voice Output</div>
+        <div class="field row">
+          <label class="row-label">Speak responses</label>
+          <input type="checkbox" id="speak-toggle" />
+        </div>
+
+        <div class="field">
+          <label>Voice engine</label>
+          <select id="voice-engine">
+            <option value="browser">Browser voice</option>
+            <option value="azure">Azure TTS</option>
+            <option value="off">Off (no voice)</option>
+          </select>
+        </div>
+
+        <div class="field" id="browser-voice-wrap">
+          <label>Browser voice</label>
+          <select id="browser-voice"></select>
+        </div>
+
+        <div class="field two-col" id="azure-wrap">
+          <div>
+            <label>Azure TTS Key</label>
+            <input type="password" id="azure-key" placeholder="Azure TTS key..." />
+          </div>
+          <div>
+            <label>Azure Region</label>
+            <input type="text" id="azure-region" placeholder="e.g., eastus" />
+          </div>
+        </div>
+        <div class="field" id="azure-voice-wrap">
+          <label>Azure voice name</label>
+          <input type="text" id="azure-voice" placeholder="en-US-AriaNeural" />
+        </div>
+
+        <div class="divider">Custom Voice (Optional)</div>
+        <div class="field">
+          <label>Upload a sample voice (WAV/MP3). If selected, this sample will play instead of synthesized speech.</label>
+          <input type="file" id="voice-upload" accept="audio/*" />
+          <div class="field row">
+            <label class="row-label">Use custom sample for replies</label>
+            <input type="checkbox" id="use-custom-sample" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings" class="btn primary">Save</button>
+        <button id="clear-settings" class="btn ghost">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
